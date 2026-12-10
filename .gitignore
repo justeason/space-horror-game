@@ -14,3 +14,6 @@ data_*/
 
 # Regression test runner's own log of its most recent run (tests/run_tests.sh)
 tests/.last_run.log
+
+# Personal Claude Code permission settings
+.claude/settings.local.json

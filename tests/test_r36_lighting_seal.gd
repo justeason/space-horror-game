@@ -94,6 +94,10 @@ func _seal() -> void:
 	lp._target_pitch = lp.get_node("PitchPivot").rotation.x
 	for i in 3: await physics_frame
 	await process_frame
+	# Windows: the hover ray runs in _process against the physics state, so let the
+	# new aim settle for one more physics + process frame before reading it.
+	await physics_frame
+	await process_frame
 	_check("standing in the tunnel, the RIGHT section is targetable", cam.get_hovered() != null and cam.get_hovered().name == "Click_s1")
 	# Test fails while faulty.
 	hs.on_part(&"test")

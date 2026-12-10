@@ -13,6 +13,12 @@ var cam: Node3D
 
 
 func _init() -> void:
+	# This test drives the real macOS `say` renderer; without it, report SKIPPED
+	# (run_tests.sh), never a pass.
+	if not FileAccess.file_exists("/usr/bin/say"):
+		print("SKIPPED: /usr/bin/say is not available on this platform (%s)" % OS.get_name())
+		quit()
+		return
 	OS.set_environment("SMH_SPATIAL_SPEECH", "1")
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	get_root().add_child(main)
