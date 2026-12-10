@@ -158,6 +158,7 @@ func on_part(id: StringName) -> void:
 		var sa: Node = _arrays()
 		say(sa.readout() if sa != null else "No solar data.", 5.0)
 		get_tree().call_group(&"solar_task", &"on_output_checked")
+		get_tree().call_group(&"solar_obs", &"on_output_checked")      # Round 51: A07 evidence
 		return
 	var s := String(id)
 	var i: int = int(s.substr(s.length() - 1))

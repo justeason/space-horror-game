@@ -36,13 +36,20 @@ extends Node
 
 const L = preload("res://scripts/deck_b/deck_b_layout.gd")
 const Tasks = preload("res://scripts/deck_b/deck_b_tasks.gd")
-const SIM_MIN_PER_S := 1.5          # station minutes per real gameplay second
+const BATT_SWELL_T := 36.0
+const BATT_SWELL_S := 120.0
+const SIM_MIN_PER_S := 1.5         # station minutes per real gameplay second
 
 var water := {"raw_l": 22.0, "potable_l": 128.0, "pot_cond": 14.0, "turb": 0.3, "filter_life": 0.66, "filter_kind": "mf_bed",
 	"pump_on": true, "auto": true, "processing": false, "pump_fault": "", "v_in": 1.0, "v_out": 1.0, "v_rc": 0.0,
 	"bleed": false, "level_bias": 0.0, "starts": [], "drawn_l": 0.0}
 var thermal := {"speed": 1.0, "fault": "", "standby": false, "v1": 0.75, "v2": 0.5, "v3": 0.25, "rad": [1.0, 1.0], "rad_fault": "",
-	"supply": 7.0, "ret_eng": 11.0, "ret_lab": 10.5, "eng_T": 24.0, "batt_T": 23.0, "lab_T": 21.0, "arch_T": 22.0, "accum": 205.0, "charge_limit": 1.0}
+	"supply": 7.0, "ret_eng": 11.0, "ret_lab": 10.5, "eng_T": 24.0, "batt_T": 23.0, "lab_T": 21.0, "arch_T": 22.0, "accum": 205.0, "charge_limit": 1.0,
+	# Round 51 (E07): the battery pack's own condition. A terminal lug that has
+	# worked loose heats (resistance) and sags the pack voltage; a pack that
+	# has run hot for a sustained time SWELLS (never recovers); `batt_flag` =
+	# a technician has logged the swelling (no nagging re-inspection).
+	"batt_term": "", "batt_swell": 0.0, "batt_flag": false}
 var power := {"on": [true, true, true, true], "trip_s": [0.0, 0.0, 0.0, 0.0], "feed1_fault": "", "b2_source": "F1", "dropout": false, "last_trip": "",
 	"short": -1, "short_cause": "", "lockout": [false, false, false, false], "fault_trips": 0}
 var hydro := {"trays": [{"moist": 0.62, "health": 0.86, "growth": 0.45, "clean": 0.9}, {"moist": 0.6, "health": 0.84, "growth": 0.4, "clean": 0.85}, {"moist": 0.64, "health": 0.88, "growth": 0.5, "clean": 0.9}],
@@ -451,6 +458,20 @@ func _step_thermal(dt: float) -> void:
 	var ke: float = 1.0 - exp(-dt / 45.0)
 	for key in ["eng_T", "batt_T", "lab_T", "arch_T"]:
 		thermal[key] = lerpf(float(thermal[key]), _equip_target(key), ke)
+	# Round 51 (E07): a pack held above 36 C for ~120 s of gameplay swells.
+	if float(thermal["batt_T"]) > BATT_SWELL_T:
+		thermal["batt_swell"] = minf(float(thermal.get("batt_swell", 0.0)) + dt / BATT_SWELL_S, 1.0)
+
+
+## Round 51 (E07): terminal voltage of battery bank B-1 (expected range
+## 26.5 - 29.0 V): a loose lug sags it under charge, a swollen pack sags a
+## little. A pure function of the pack's state.
+func batt_voltage() -> float:
+	return 28.2 - (2.4 if String(thermal.get("batt_term", "")) == "loose" else 0.0) - 1.1 * clampf(float(thermal.get("batt_swell", 0.0)), 0.0, 1.0)
+
+
+func batt_swollen() -> bool:
+	return float(thermal.get("batt_swell", 0.0)) >= 0.5
 
 
 func _equip_target(key: String) -> float:
@@ -458,7 +479,7 @@ func _equip_target(key: String) -> float:
 		"eng_T":
 			return float(thermal["ret_eng"]) + 11.0
 		"batt_T":
-			return float(thermal["ret_eng"]) + 9.5
+			return float(thermal["ret_eng"]) + 9.5 + (3.0 if String(thermal.get("batt_term", "")) == "loose" else 0.0)
 		"lab_T":
 			return float(thermal["ret_lab"]) + 9.0
 		"arch_T":

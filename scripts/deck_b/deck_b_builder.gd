@@ -835,7 +835,7 @@ func _build_links() -> void:
 	links.add_child(n)
 	# Round 50: the EVA suit service (A01) and the hull monitor / exterior
 	# damage sites (A06) -- Deck A airlock equipment on the shared models.
-	for spec in [["SuitService", "res://scripts/exterior/suit_service.gd"], ["HullRepair", "res://scripts/exterior/hull_repair.gd"]]:
+	for spec in [["SuitService", "res://scripts/exterior/suit_service.gd"], ["HullRepair", "res://scripts/exterior/hull_repair.gd"], ["SolarObservation", "res://scripts/exterior/solar_observation.gd"]]:
 		var m := Node3D.new()
 		m.name = spec[0]
 		m.set_script(load(spec[1]))

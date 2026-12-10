@@ -81,6 +81,10 @@ const TYPES := {
 	&"b09_unknown": {"tag": "UNKNOWN", "title": "Unknown archive entry investigation", "room": &"b09", "tier": 4, "family": "communications", "category": "B", "weight": 2, "priority": 1, "freq": "story", "cooldown": 99},
 	# Round 49 design-bible gaps on the shared systems.
 	&"e11_battery": {"tag": "BATT TEMP", "title": "Battery overheating", "room": &"engineering", "tier": 1, "family": "electrical", "category": "C", "weight": 3, "priority": 3, "freq": "fault", "cooldown": 4, "design": "E11"},
+	# Round 51: E07 battery inspection (Engineering, on the pack's own state).
+	&"e07_battery": {"tag": "BATT INSP", "title": "Battery bank inspection (B-1)", "room": &"engineering", "tier": 1, "family": "electrical", "category": "B", "weight": 2, "priority": 1, "freq": "routine", "cooldown": 7, "design": "E07"},
+	# Round 51: A07 solar array observation (EXT-05 feed + L/R telemetry + log).
+	&"a07_solar_obs": {"tag": "SOLAR OBS", "title": "Solar array observation (EXT-05 + telemetry)", "room": &"engineering", "tier": 1, "family": "eva", "category": "B", "weight": 2, "priority": 1, "freq": "occasional", "cooldown": 6, "design": "A07"},
 	&"l06_condensation": {"tag": "CONDENSE", "title": "Condensation investigation (service spine)", "room": &"b01", "tier": 1, "family": "life_support", "category": "B", "weight": 2, "priority": 1, "freq": "occasional", "cooldown": 8, "design": "L06"},
 }
 

@@ -11940,3 +11940,110 @@ detail pass, not final production art.
 * The lower-deck detail pass is a meaningful improvement, not final art.
 * Windows export not runtime-tested (no Windows machine).
 * A06's patch alignment is a two-nudge slide, not free-hand placement.
+
+# Round 51 — design-bible task coverage: audit and gap closure
+
+Audit of every task ID in GAME_DESIGN §27–32 against the code (not against
+the earlier tables), then the gaps that fit the existing architecture were
+built as REAL states of authoritative models. No new rooms, no new movement
+model; Chapter One, the airlock / EVA rules and the 600 s shift are
+unchanged. M07 and anything story-driven were left alone.
+
+## A. Audit method
+
+For each ID the evidence below is a task id, a registry entry (`design`
+field in `deck_b_tasks.gd`) or a procedure read in the node that owns it.
+"Earlier" = the task ids / nodes that predate Round 49 and exist in
+`day_plan.gd` / the interactables.
+
+## B. Status after Round 51
+
+| ID | Status | Evidence (read in code this round) |
+|---|---|---|
+| C01 C02 C05 | IMPLEMENTED | `day_plan` ids c01 / c02 / c05; `workstation_screen._run_c01 / _run_c02 / _run_verify` |
+| C03 C04 | PARTIAL | sensor-vs-truth comparison exists only inside Deck B jobs (`b02_tank`, `b06_*`); no Deck A reading-history investigation |
+| C06 | PARTIAL | live feeds only; `station_log` "camera" kind records OFFLINE / restored / the daily check, no recorded footage |
+| C07 | IMPLEMENTED | `b09_correlate` + SERVICE records tab |
+| C08 | PARTIAL | manual tests exist in `b01_lights` / workshop bench; no Deck A subsystem test |
+| E01 E02 E05 E06 | IMPLEMENTED | `electrical_panel` (e01 / e02 / e05), `loose_connection` (e06) |
+| E03 E04 | PARTIAL | `junction_panel` / `patch_bay` RESEAT a loose connector; no fuse or connector is a replaceable part |
+| **E07** | **DONE (Round 51)** | `e07_battery`: pack condition in `DeckBSystems.thermal` (loose lug, swelling), inspection plate on the battery monitor |
+| E08 E09 E10 E11 E12 | IMPLEMENTED | `b03_inspect`, `circuit_tracer_station` (e09) + FEED-1 chatter, `b05_power`, `e11_battery`, `e12_short` |
+| L01 L02 L03 L04 L07 | IMPLEMENTED | filter housing (inspect / l02), `portable_meter` airflow, `valve_routing_station`, `sensor_calibration_station` (l07) |
+| L05 | PARTIAL | hatch seal + hold test + leak detector; no Deck A investigation with the sensor-problem / fluctuation / not-reproducible outcomes |
+| L06 L08 L09 L10 | IMPLEMENTED | `l06_condensation`, `b02_pump`, `l09_pressure`, `l10_co2` |
+| M01 M02 M03 | IMPLEMENTED | COMMS_CHECK workday + link test, `signal_calibration_station` (m02), `antenna_mast` |
+| M04 | PARTIAL | the link-quality model exists (power × antenna feed × patch bay × calibration) but nothing asks the technician to separate the causes |
+| M05 | PARTIAL | patch bay (reseat) and backup receiver test (compare); no comms part is replaced from Storage |
+| M06 | IMPLEMENTED | `m06_interference` |
+| M07 | PARTIAL (story) | architecture only, story-inactive — story round |
+| S01 S02 S03 | IMPLEMENTED | wire retrieval, `b08_transfer`, `b08_discrepancy` |
+| S04 | PARTIAL (story) | discrepancy MISSING outcome + `cargo_missing_item` beat |
+| A01 A06 | IMPLEMENTED | `a01_suit`, `a06_hull` |
+| A02 | PARTIAL | the airlock cycle (doors, pressure, gauges, interlocks) and the `seal` order's hold test exist; no scheduled pressure-test procedure |
+| A03 | IMPLEMENTED (task-specific) | `lens`, `solar_clean` (outer panel inspection), `solar_hinge`, hull monitor; no general walk-around that includes thermal surfaces |
+| A04 A05 | IMPLEMENTED | `antenna`, `lens`, `solar_coupler`, `solar_hinge`: suit → airlock → travel → inspect → repair → verify → return |
+| **A07** | **DONE (Round 51)** | `a07_solar_obs`: EXT-05 feed + L / R telemetry + a log that must agree with the arrays' real state |
+
+The earlier tables said A02 / A07 PARTIAL (correct), A03 / A05 IMPLEMENTED
+(correct for the task-specific work; A03's general survey is called out),
+and E07 PARTIAL "read inside e11" (a monitor read, not an inspection).
+
+## C. E07 Battery Inspection (`engineering_link.gd`, `deck_b_systems.gd`)
+
+* Model (`thermal`): `batt_term` ("" | "loose") — a loose lug adds +3 °C to
+  the pack's target temperature and sags `batt_voltage()` by 2.4 V
+  (expected 26.5–29.0 V); `batt_swell` 0..1 grows while the pack is above
+  36 °C (full in ~120 gameplay seconds) and never recovers — a swollen
+  pack (>= 0.5) is a real record of an earlier E11 overheat; `batt_flag`
+  = the swelling has been logged. Old saves keep the defaults.
+* Hardware: an INSPECTION plate under the battery thermal monitor: CASE
+  (look: bulge / lug discolouration), the pack-temperature read (the
+  monitor's existing button), TERMS (torque check; a loose lug takes 3
+  clicks), VOLTS (reads the model), SIGN. The lug and the case drawn on the
+  plate follow the model.
+* Procedure: look, read temperature, check terminals, measure voltage
+  (a reading taken before a fix does not count), sign. Outcomes:
+  verified_normal | repaired (loose lug) | swelling_logged (never repaired,
+  pack flagged, not scheduled again). Routine order, cooldown 7 days,
+  Chapter Two tier 1 like the other Round 49 / 50 Deck A jobs.
+
+## D. A07 Solar Array Observation (`solar_observation.gd`)
+
+* Evidence: the EXT-05 SOLAR TRUSS feed (the RIGHT wing only; the render
+  really shows the film patches and a tilted section), the SOLAR button on
+  the Bus A power panel (L / R output from `solar_arrays.gd`), and a
+  SOLAR OBSERVATION LOG panel beside it (FINDING / LOG).
+* The logged finding must equal the arrays' real state: film or tilt on the
+  right wing; "output low — cause not visible" when a wing under-performs
+  with nothing visible (anything on the left wing, a coupler fault); normal
+  otherwise. A wrong entry is refused with a hint (counted, no penalty).
+* Never edits the arrays; a non-normal finding records "EVA inspection
+  recommended" in the SERVICE history. Outcomes: verified_normal |
+  observed_film | observed_tilt | observed_output. Occasional order,
+  cooldown 6 days.
+* Left for the story round: impossible sightings and panel-count
+  contradictions (design §32 "later" outcomes).
+
+## E. Gaps that were NOT built — for the owner's decision
+
+| ID | Why not built | Options and trade-offs |
+|---|---|---|
+| A02 | The honest version touches the airlock chamber's gauges / equalisation, i.e. the locked airlock rules. | (a) display-only transducer bias on the airlock panels + a scheduled pressure-test order (no interlock change, ~1 round, needs airlock test updates); (b) leave the cycle + `seal` hold test as the A02 procedure (zero risk, no scheduled order). Recommend (a) as its own round. |
+| C06 | The playable part (a recorded-activity log) is cheap, but the content that makes it worth reviewing is the horror payload (story). | Build the baseline log (`camera_network.sees()` -> `station_log`) now and a review order that is always "nothing unusual", or wait for the story round. |
+| E03 E04 | Need replaceable fuse / connector parts: a new item kind in Storage, in the save payloads and in the carry rules (core inventory). | Add two Deck B part kinds with a rating / type payload and a Storage bin; ~1 round with save tests. |
+| M05 | Same: a comms spare in Storage. | Reuse the E03 / E04 part work. |
+| M04 | FITS the architecture (the link model exists) but was not built this round (scope). | An investigation order that raises on a real low link and asks which of power / feed / patch / calibration is at fault. |
+| C03 C04 C08 L05 | FIT (Deck A readings with a sensor-bias state; the R50 pressure network for L05) but were not built this round (scope). | Each ~1 small round; L05 needs a sensor-fault state added to the pressure network's Deck A volume. |
+| A03 (survey) | A general walk-around is a new EVA route / observation spots (new exterior hardware). | Treat the task-specific EVA inspections as A03, or add observation stops on the existing rings. |
+| M07 S04 | Story-driven. | Story round. |
+
+## F. Files
+
+New: `scripts/exterior/solar_observation.gd`, `tests/test_r51_gaps.gd`
+(+ `.uid`). Changed: `scripts/deck_b/deck_b_systems.gd` (pack state,
+voltage, swelling), `scripts/deck_b/engineering_link.gd` (E07),
+`scripts/deck_b/deck_b_tasks.gd` (two registry entries),
+`scripts/deck_b/deck_b_builder.gd` (SolarObservation node),
+`scripts/station/power_distribution.gd` (SOLAR read also feeds A07),
+`tests/run_tests.sh`.

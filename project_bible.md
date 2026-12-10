@@ -5,7 +5,7 @@
 > what the project is, how work is done, where it stands, what is known to be
 > fragile, and what comes next.
 >
-> **Status as of:** Round 50 complete, commit `9523220` on `main`
+> **Status as of:** Round 51 complete (commit = the round's entry in `git log` on `main`); last numbered-round predecessor Round 50, `9523220`
 > (pushed to `origin` = `https://github.com/justeason/space-horror-game.git`).
 > Written 2026-12-06 on macOS (Apple-silicon MacBook Air).
 >
@@ -151,10 +151,12 @@ mouse delivery), so a small window appears briefly.
 | 48 | `85b3db9` | Day-1 clock fix, wall calendar, window figure variant B, foley synth, handover app |
 | 49 | `3ae8ac6` | **Deck B** lower service deck, shaft, 49 lower-deck orders, Chapter Two beats |
 | 50 | `9523220` | Pressure network (L09), EVA suit service (A01), hull repair (A06), E12/M06/L10 audited |
+| 51 | see `git log` | Design-bible coverage re-audit; E07 battery inspection, A07 solar array observation (MILESTONE1 Round 51) |
 
-Latest verified state: **181/181 tests passing (run twice)**, export smoke
+Latest full-suite state (Round 50): **181/181 tests passing (run twice)**, export smoke
 test passed, saves unchanged. Nothing has been human-playtested by Claude;
 the owner's playtesting is separate.
+Round 51 added `test_r51_gaps` (37 checks) and was gated on the relevant subset only (no full-suite double run, per its prompt).
 
 ---
 
@@ -273,7 +275,7 @@ failures beyond these items".
 
 Not locked unless noted; confirm in the round prompt.
 
-1. **Round 51 (next)** — to be specified by the owner's prompt.
+1. **Round 52 (next)** — to be specified by the owner's prompt.
 2. **Chapter Two completion** (`deck_b_story.gd`): learn the deck → records
    disagree (sound below → WRS log → archive tape → alternate copy → journal).
    Candidate endings (documented, none implemented): record of work during
@@ -285,7 +287,7 @@ Not locked unless noted; confirm in the round prompt.
    `unknown_signal_fragment`, `lower_layout_contradiction`); only a registered
    story beat may call them with `preview = false`.
 4. **M07** — unknown transmission built on M06's `KNOWN_RF` baseline.
-5. **Design-bible task coverage** — audit table in MILESTONE1 Round 49 §F maps
+5. **Design-bible task coverage** — re-audited in MILESTONE1 Round 51 §B (E07 and A07 done; open: A02, C03/C04/C06/C08, E03/E04, L05, M04/M05; story-only: M07, S04). Older: Round 49 §F maps
    GAME_DESIGN §27–32 task IDs (E, L, M, C, S, A series) to code; remaining
    gaps are candidates (e.g. A02 / A03 / A05 / A07 should be re-checked there
    before assuming status).

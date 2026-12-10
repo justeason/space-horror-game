@@ -208,6 +208,7 @@ TESTS=(
   test_r50_lower_gaps
   test_r50_pressure
   test_r50_suit_hull
+  test_r51_gaps
 )
 
 if [ "$#" -gt 0 ]; then
