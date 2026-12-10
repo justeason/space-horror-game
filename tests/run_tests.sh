@@ -242,7 +242,9 @@ for name in "${TESTS[@]}"; do
   # ERROR_IDLE_S kills a test that printed a SCRIPT ERROR and then produced
   # no further output for that long. Normal long tests (the 20-day run)
   # keep printing and stay well under the limit.
-  tmp_out="$(mktemp -t godot_test_out)"
+  # Explicit XXXXXX template: GNU mktemp (Git Bash / Linux) rejects the bare
+  # `-t prefix` form that only BSD/macOS mktemp accepts.
+  tmp_out="$(mktemp "${TMPDIR:-/tmp}/godot_test_out.XXXXXX")"
   # Round 46: GUI hover / clicks are only delivered with a real window
   # (headless has no mouse-in-window state), so the few tests that must
   # click real Controls run windowed (a small window appears briefly).
@@ -283,6 +285,10 @@ for name in "${TESTS[@]}"; do
     # is not a pass (a startup error once hid in every test this way).
     summary+=("ERRORS      $name ($(echo "$output" | grep -c "SCRIPT ERROR") SCRIPT ERROR line(s))")
     overall_status=1
+  elif echo "$output" | grep -q "^SKIPPED: "; then
+    # A test that cannot run on this platform (e.g. needs macOS `say`) is
+    # reported SKIPPED -- never PASS -- and does not fail the run.
+    summary+=("SKIPPED     $name ($(echo "$output" | grep -m1 "^SKIPPED: " | cut -c10-))")
   elif echo "$output" | grep -q "NEW REGRESSIONS FOUND"; then
     summary+=("REGRESSION  $name")
     overall_status=1
@@ -290,7 +296,12 @@ for name in "${TESTS[@]}"; do
     summary+=("FAILED      $name")
     overall_status=1
   elif echo "$output" | grep -qE "ALL TESTS PASSED|NO NEW REGRESSIONS|SMOKE TEST DONE"; then
-    summary+=("PASS        $name")
+    if echo "$output" | grep -q "^WARN: "; then
+      # Passed, but a platform-dependent timing limit was exceeded (non-macOS).
+      summary+=("WARN        $name ($(echo "$output" | grep -m1 "^WARN: " | sed -e "s/.*-- //"))")
+    else
+      summary+=("PASS        $name")
+    fi
   else
     summary+=("UNKNOWN     $name (no recognized result marker)")
     overall_status=1

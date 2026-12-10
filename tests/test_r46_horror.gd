@@ -441,6 +441,10 @@ func _guidance() -> void:
 	Input.parse_input_event(e)
 	await physics_frame
 	await physics_frame
+	# Windowed: parsed input is delivered per process frame, which can lag two
+	# physics frames; wait for it to be processed before reading the result.
+	await process_frame
+	await process_frame
 	e.pressed = false
 	Input.parse_input_event(e)
 	_check("any movement key cancels the guided walk and its whole route", fb.guide_target == Vector3.INF and fb.guide_path.is_empty())

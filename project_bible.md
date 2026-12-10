@@ -239,6 +239,34 @@ checks fail when run directly with piped output but pass through `run_tests.sh`.
 - Holdout's simple bot dies early in sidearm-only fresh runs; price with
   `Sim.ledger` on measured income instead.
 
+### Known Windows issues (observed on the first PC session; none block a round)
+
+Not regressions — platform behaviour on Windows 10, Godot 4.7.2 console build,
+Vulkan 1.3 / GTX 970. A round's gate is "relevant tests pass and no new
+failures beyond these items".
+
+- **`Unicode parsing error … Unexpected NUL character` (×3)** is printed once
+  per scene load of `main.tscn`, right after `session_log_screen.gd` loads. It
+  reproduces on a fresh clone (not a CRLF artefact), no tracked source file
+  contains a NUL byte, and it does not change any test result. Source not yet
+  identified (it is a runtime read, not a project file).
+- **`OmniLight3D` leak at exit:** `ERROR: 1 RID allocations of type
+  'N17RendererSceneCull8InstanceE' were leaked at exit` and `1 ObjectDB
+  instance was leaked` (`Leaked instance: OmniLight3D`) follow every run that
+  instantiates `main.tscn`, including passing tests. Windowed runs also report
+  `LightStorage` RIDs. Cosmetic at shutdown; not yet traced to its owner node.
+- **Startup hang not reproduced.** A first-session report of
+  `godot --headless --path . --quit-after 3` hanging could not be reproduced
+  (smoke exits in <1 s warm or cold). Treated as unreproduced; suspected
+  first-launch antivirus scan of the new exe. `BUG: Unreferenced static
+  string to 0: servers` is only the force-quit shutdown noise.
+- **`godot` must be on PATH** as the console build
+  (`Godot_v4.7.2-stable_win64_console.exe`) for `tests/run_tests.sh`.
+- **Platform-gated tests:** `test_r37_speakers` reports **SKIPPED** where
+  `/usr/bin/say` is absent (not a pass). `test_r44_holdout_light` and
+  `test_r46_holdout_balance` keep their per-step time limits as hard failures
+  on macOS but report **WARN** with the measured time on other platforms.
+
 ---
 
 ## 8. Roadmap / future milestones

@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.svg text
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.glb binary
+*.gltf text
+*.ttf binary
+*.otf binary
